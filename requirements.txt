@@ -1,0 +1,8 @@
+numpy
+scipy
+scikit-learn
+# only for examples/rankine-exergy
+CoolProp
+# only for examples/nsl-kdd
+pandas
+xgboost
