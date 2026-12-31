@@ -1,0 +1,31 @@
+# Liquid argon at 90 K: self-diffusion and g(r). LJ reduced units: sigma = 3.405 A, eps/kB = 119.8 K, m = 39.948 g/mol
+variable n  index 6            # n^3 fcc cells, 4 atoms each: 6 -> 864, 8 -> 2048, 10 -> 4000
+variable sd index 1
+units           lj
+atom_style      atomic
+lattice         fcc 0.8213     # rho* for 1.38 g/cm3
+region          box block 0 $n 0 $n 0 $n
+create_box      1 box
+create_atoms    1 box
+mass            1 1.0
+velocity        all create 0.7513 $(4928459+v_sd) mom yes rot no dist gaussian
+pair_style      lj/cut 4.0
+pair_coeff      1 1 1.0 1.0
+pair_modify     tail yes
+neighbor        0.3 bin
+neigh_modify    every 5 delay 0 check yes
+timestep        0.004
+fix             eq all nvt temp 0.7513 0.7513 0.4
+thermo          20000
+run             ${eq}
+unfix           eq
+reset_timestep  0
+fix             pr all nvt temp 0.7513 0.7513 2.0
+compute         msd all msd com yes
+compute         rdf all rdf 200
+fix             r all ave/time 50 1000 50000 c_rdf[*] file rdf_$n_${sd}.dat mode vector
+fix             p all ave/time 10 ${npr} ${pr} c_thermo_press c_thermo_temp file press_$n_${sd}.dat
+dump            d all custom 100 traj_$n_${sd}.dat id xu yu zu
+dump_modify     d sort id format float %.4f
+thermo_style    custom step temp press c_msd[4]
+run             ${pr}
