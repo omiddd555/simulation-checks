@@ -1,8 +1,26 @@
 # Simulations and analyses you can check
 
-Eleven small research computations, each with an answer you can compare against something: an exact solution, a published experiment, or a brute-force optimum. Plus a tool that turns three meshes into an order of convergence and a GCI.
+Sixteen small research computations, each with an answer you can compare against something: a published paper, an exact solution, an experiment, or a brute-force optimum. Plus a tool that turns three meshes into an order of convergence and a GCI.
 
 No sign-up and no hidden steps. Python 3; most examples need only numpy and scipy.
+
+![Vortices behind a cylinder at Reynolds 100, from examples/cylinder-flow](examples/cylinder-flow/wake.gif)
+
+## Checked against published papers
+
+Five examples start from a paper, read the numbers in its tables, and put our own next to them. Where they disagree, the folder says so.
+
+| Folder | Paper | What came out | What does not match |
+|---|---|---|---|
+| [`nerve-impulse`](examples/nerve-impulse) | Hodgkin and Huxley, 1952 | 36 table values, median gap 0.13%, largest 0.9%; nothing fitted | The model itself is slower than the measured nerve |
+| [`cylinder-flow`](examples/cylinder-flow) | Schäfer and Turek, 1996 | Steady drag 5.57953 (reference 5.57954); Strouhal number 0.3018 (range 0.295 to 0.305) | Peak lift is just below the 1996 range, as in later finer solutions |
+| [`pcf-leakage`](examples/pcf-leakage) | White et al. and Kuhlmey et al., 2002 | Printed digits reproduced; two independent methods within 0.01% | One real part in the printed table |
+| [`survival-trial`](examples/survival-trial) | CheckMate 057, 2015 | **Generated** patients from two medians: hazard ratio 0.77, paper 0.73 | The same recipe fails for progression-free survival: 1.82 against 0.92 |
+| [`questionnaire-mediation`](examples/questionnaire-mediation) | Liang and Chen, 2025 | **Generated** answers from a correlation table: regressions match to two digits | The interaction, until one more number is given |
+
+![Bands of generated trials with the published numbers on top](examples/survival-trial/figure.png)
+
+Generated data are for testing code, analysis plans and sample sizes. They are labelled in every file and never stand in for real participants.
 
 ## The mesh tool
 
@@ -33,7 +51,7 @@ The same check runs [in the browser](https://researchhub-ai.com/en/services/engi
 
 Both converge. Only the comparison with a known answer shows that the second one is wrong.
 
-## The examples
+## The other examples
 
 | Folder | Question | Result | Compared with | Needs |
 |---|---|---|---|---|
@@ -51,6 +69,8 @@ Both converge. Only the comparison with a known answer shows that the second one
 
 The first seven and `arm-dynamics` were run again from these files on 31 December 2026 (Python 3.13, numpy 2.6, scipy 1.18). `argon-diffusion`, `nsl-kdd` and `rankine-exergy` need LAMMPS, a dataset you download yourself, and CoolProp; their result files are included.
 
+The five examples checked against papers were run on 1 January 2027 (Python 3.13, numpy 2.5, scipy 1.18, scikit-fem 13.1, gmsh 5.0).
+
 Each project has a page with figures, sources and limits: [sample projects](https://researchhub-ai.com/en/case-studies/).
 
 ## Run it
@@ -61,7 +81,7 @@ python -m unittest discover tests
 cd examples/spr-sensor && python spr.py
 ```
 
-Run each example from inside its own folder, because some read a data file next to the script. `cavity-flow` and `stress-concentration` take about a minute; `ieee33-capacitors` and `breast-cancer-calibration` take a few minutes.
+Run each example from inside its own folder, because some read a data file next to the script. `cavity-flow` and `stress-concentration` take about a minute; `ieee33-capacitors` and `breast-cancer-calibration` take a few minutes. The oscillating case of `cylinder-flow` takes ten minutes or more.
 
 ## Found a mistake?
 
@@ -69,6 +89,6 @@ Open an issue with the numbers you got and the version of Python and numpy. A wr
 
 ## Licence and data
 
-The code is under the MIT licence. Optical constants in `spr-sensor` come from the refractiveindex.info database (CC0). The Wisconsin breast cancer data ship with scikit-learn (UCI, CC BY 4.0). NSL-KDD belongs to the Canadian Institute for Cybersecurity and is not included.
+The code is under the MIT licence. Optical constants in `spr-sensor` come from the refractiveindex.info database (CC0). The Wisconsin breast cancer data ship with scikit-learn (UCI, CC BY 4.0). NSL-KDD belongs to the Canadian Institute for Cybersecurity and is not included. From the papers we use only printed numbers, with their source; no figure, text or participant data is copied.
 
 Made by [SimuThesis](https://researchhub-ai.com/en/), which builds and checks simulations and analyses for researchers.

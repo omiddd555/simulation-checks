@@ -1,6 +1,11 @@
 numpy
 scipy
 scikit-learn
+matplotlib
+pillow
+# only for examples/cylinder-flow and examples/pcf-leakage
+scikit-fem
+gmsh
 # only for examples/rankine-exergy
 CoolProp
 # only for examples/nsl-kdd
