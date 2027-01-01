@@ -19,14 +19,19 @@ def solve(Re, N, x0=None):
         F1 = Lp@p+w; F2 = (Lp@w+Lb@p+lid/h**2)/Re-u*wx-v*wy
         J = sp.bmat([[Lp, sp.identity(m)], [Lb/Re-sp.diags(wx)@Dy+sp.diags(wy)@Dx-sp.diags(u)@Bx-sp.diags(v)@By, Lp/Re-sp.diags(u)@Dx-sp.diags(v)@Dy]], 'csc'); d = sl.spsolve(J, -np.r_[F1, F2]); p = p+d[:m]; w = w+d[m:]
         if abs(d[:m]).max() < 1e-10: break
+    else: raise RuntimeError('no convergence at Re %g on %d x %d: raise Re in smaller steps' % (Re, N, N))
     P = np.zeros((N+1, N+1)); P[1:-1, 1:-1] = p.reshape(n, n); uc = np.r_[0, (P[N//2, 2:]-P[N//2, :-2])/(2*h), 1]; return P, uc, (p, w), it+1
+def ramp(Re, N, step=100):
+    "raises the Reynolds number in steps, so that Newton starts close to the answer on coarse meshes too"
+    x = None
+    for r in range(step, Re+1, step): P, u, x, it = solve(r, N, x)
+    return P, u, x, it
 if __name__ == '__main__':
     from scipy.interpolate import CubicSpline
     import sys
     for Re in map(int, sys.argv[1:] or (100, 400, 1000)):
         vs = []
         for N in (32, 64, 128):
-            x = None
-            for r in ([100, 400, 1000][:[100, 400, 1000].index(Re)+1]): P, u, x, it = solve(r, N, x)
+            P, u, x, it = ramp(Re, N)
             y = np.linspace(0, 1, N+1); d = CubicSpline(y, u)(Y)-np.array(U[Re]); print('Re %d, %d x %d: largest difference in u %.4f, mean %.4f, vortex strength %.5f (Ghia %.5f)' % (Re, N, N, abs(d).max(), abs(d).mean(), P.min() if abs(P.min()) > P.max() else -P.max(), PSI[Re])); vs.append(abs(P).max())
         print('Re %d, extrapolated vortex strength %.5f, observed order %.2f' % (Re, vs[2]+(vs[2]-vs[1])/3, np.log2((vs[1]-vs[0])/(vs[2]-vs[1]))))
